@@ -5,6 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import Response
 from sqlalchemy import select, func, or_, and_
 from ..db import get_db
+from .. import config
 from ..models import *  # noqa
 from ..security import rate_ok, visitor_id, sha256
 from ..util import (get_group, ip_of, paginate, ser, slugify, memo, notify, fire, send_mail, hooks)
@@ -256,6 +257,8 @@ def sitemap(request: Request, db=Depends(get_db)):
 
 @root.get("/robots.txt")
 def robots(request: Request, db=Depends(get_db)):
+    if config.DEMO:
+        return Response("User-agent: *\nDisallow: /\n", media_type="text/plain")
     txt = get_group(db, "seo")["robots_txt"]
     if "sitemap:" not in txt.lower():
         txt += f"\nSitemap: {_base(request, db)}/sitemap.xml\n"

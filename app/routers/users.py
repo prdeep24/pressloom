@@ -203,7 +203,8 @@ def update_role(key: str, body: dict, request: Request, db=Depends(get_db), u=De
     if key == "super_admin":
         raise HTTPException(400, "The Super Admin role cannot be changed")
     if "perms" in body:
-        r.perms = [p for p in body["perms"] if p in PERMS]
+        keep = [m for m in ("readonly", "demo") if m in (r.perms or [])]   # never silently lift demo restrictions
+        r.perms = keep + [p for p in body["perms"] if p in PERMS]
     if body.get("label"):
         r.label = str(body["label"])[:80]
     audit(db, u, "role.update", "Role", key, "", request)

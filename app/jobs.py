@@ -1,6 +1,7 @@
 import asyncio, time
 from datetime import timedelta
 from sqlalchemy import select, delete, func
+from . import config
 from .db import SessionLocal
 from .models import *  # noqa
 from .util import get_group, fire, notify, log, cache_clear
@@ -27,6 +28,8 @@ def publish_due(db):
 
 def auto_backup(db):
     from .routers.system import make_backup
+    if config.DEMO:
+        return 0
     cfg = get_group(db, "backup")
     last = db.scalar(select(func.max(Backup.created_at)))
     if cfg["auto_daily"] and (not last or last < now() - timedelta(hours=24)):

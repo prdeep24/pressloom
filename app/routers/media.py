@@ -19,6 +19,8 @@ def _save(db, up_name, data, user, opt):
     ext = Path(up_name or "").suffix.lower()
     if ext not in ALLOWED:
         raise HTTPException(415, f"File type {ext or '(none)'} is not allowed")
+    if config.DEMO and ext not in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
+        raise HTTPException(415, "The demo accepts images only")
     if len(data) > config.MAX_UPLOAD_MB * 1024 * 1024:
         raise HTTPException(413, f"File exceeds {config.MAX_UPLOAD_MB} MB")
     if ext in MAGIC and not data.startswith(MAGIC[ext]):

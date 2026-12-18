@@ -17,6 +17,10 @@ PLUGINS = BASE / "plugins"
 MAX_UPLOAD_MB = int(E("MAX_UPLOAD_MB", "10"))
 SCHEDULER = E("SCHEDULER", "1") == "1"
 APP_NAME = E("APP_NAME", "Pressloom")
+# Public demo instance: shared throw-away data, restricted role, no emails, hidden from search engines.
+DEMO = E("DEMO_MODE", "0") == "1"
+DEMO_EMAIL = E("DEMO_EMAIL", "demo@pardeeplabs.com")
+DEMO_PASSWORD = E("DEMO_PASSWORD", "")
 
 if ENV == "production" and SECRET_KEY == "dev-insecure-change-me":
     raise RuntimeError("Set SECRET_KEY in production")

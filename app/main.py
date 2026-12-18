@@ -10,7 +10,7 @@ from . import config, jobs
 from .db import SessionLocal, Base, engine
 from .models import *  # noqa
 from .security import DEFAULT_ROLES, hash_pw
-from .util import memo, log
+from .util import memo, log, cache_clear
 from .routers import auth, users, content, media, engage, seo, system, public
 
 logging.basicConfig(level=logging.INFO)
@@ -29,6 +29,10 @@ def bootstrap():
             db.commit()
             if not config.ADMIN_PASSWORD:
                 print(f"\n=== First run: admin account {config.ADMIN_EMAIL} / password {pw}  (change it after login) ===\n")
+        if config.DEMO and config.DEMO_PASSWORD and not db.scalar(select(User).where(User.email == config.DEMO_EMAIL.lower())):
+            db.add(User(email=config.DEMO_EMAIL.lower(), name="Demo Visitor", role="demo", password_hash=hash_pw(config.DEMO_PASSWORD)))
+            db.commit()
+        cache_clear()
         for p in db.scalars(select(Plugin).where(Plugin.active == True)).all():  # noqa
             try:
                 system.load_plugin(p.slug)
@@ -119,6 +123,8 @@ async def guard(request: Request, call_next):
     h["X-Content-Type-Options"] = "nosniff"
     h["X-Frame-Options"] = "DENY" if path.startswith("/admin") else "SAMEORIGIN"
     h["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if config.DEMO:
+        h["X-Robots-Tag"] = "noindex, nofollow"
     h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     if config.COOKIE_SECURE:
         h["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"

@@ -106,6 +106,9 @@ PERMS = [
     "content.import_export", "content_types.manage",
 ]
 _ALL = set(PERMS)
+# Special marker (not a normal permission): a role holding it can read what its other
+# permissions allow, but every write request is rejected. See deps.current_user.
+READONLY = "readonly"
 DEFAULT_ROLES = {
     "super_admin": ("Super Admin", {"*"}),
     "administrator": ("Administrator", _ALL - {"backups.restore"}),
@@ -116,4 +119,14 @@ DEFAULT_ROLES = {
     "contributor": ("Contributor", {"posts.create", "posts.edit_own"}),
     "seo_manager": ("SEO Manager", {"seo.manage", "analytics.view", "taxonomy.manage"}),
     "moderator": ("Moderator", {"comments.moderate", "contact.view"}),
+    # Public demo account: can browse content, SEO, analytics and appearance, nothing else.
+    # Deliberately excludes users, comments, contact messages, subscribers, logs, security,
+    # backups, API keys and settings so no visitor data or secrets are visible.
+    # Shared account of the public demo instance (DEMO_MODE=1): full content workflow, nothing sensitive.
+    "demo": ("Demo Visitor", {"demo", "posts.create", "posts.edit_own", "posts.edit_any", "posts.publish", "posts.delete", "pages.manage",
+                              "media.manage", "taxonomy.manage", "menus.manage", "comments.moderate", "workflow.approve", "seo.manage",
+                              "analytics.view", "content_types.manage"}),
+    "viewer": ("Demo Viewer (read-only)", {"readonly", "posts.create", "posts.edit_own", "posts.edit_any", "pages.manage",
+                                           "media.manage", "taxonomy.manage", "menus.manage", "seo.manage", "analytics.view",
+                                           "appearance.manage", "content_types.manage"}),
 }

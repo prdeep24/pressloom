@@ -2,7 +2,8 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from sqlalchemy import select
+from datetime import timedelta
+from sqlalchemy import select, func
 from app.db import SessionLocal
 from app.main import bootstrap
 from app.models import *  # noqa
@@ -39,5 +40,21 @@ if __name__ == "__main__":
                         published_at=now(), author_id=admin.id, category_id=cats[cat].id, meta_desc=excerpt[:150])
             c.tags = [get_or_create_tag(db, t) for t in (cat.lower(), "demo")]
             db.add(c)
+        # extra demo content: a page, a menu, posts in other states and comments to moderate
+        if not db.scalar(select(Content.id).where(Content.kind == "page", Content.slug == "about")):
+            db.add(Content(kind="page", title="About", slug="about", status="published", published_at=now(), author_id=admin.id,
+                           content="Pressloom is a demo CMS.\n\nEverything you change here is reset every few hours."))
+        if not db.scalar(select(Menu.id).where(Menu.location == "header")):
+            m = Menu(name="Header", location="header")
+            db.add(m); db.flush()
+            db.add_all([MenuItem(menu_id=m.id, label="Home", url="/", position=0), MenuItem(menu_id=m.id, label="About", url="/about", position=1)])
+        for title, st, when in [("Draft: ideas for next week", "draft", None), ("Waiting for review: design notes", "review", None),
+                                ("Scheduled: product update", "scheduled", now() + timedelta(days=2))]:
+            if not db.scalar(select(Content.id).where(Content.kind == "post", Content.slug == slugify(title))):
+                db.add(Content(kind="post", title=title, slug=slugify(title), status=st, publish_at=when, author_id=admin.id, content="Sample text for the demo."))
+        first = db.scalar(select(Content).where(Content.kind == "post", Content.status == "published").order_by(Content.id))
+        if first and not db.scalar(select(func.count()).select_from(Comment)):
+            db.add_all([Comment(content_id=first.id, author_name="Ravi", email="ravi@example.com", body="Great read, thanks!", status="pending"),
+                        Comment(content_id=first.id, author_name="Link Bot", email="bot@example.com", body="Cheap links http://a http://b http://c", status="spam")])
         db.commit()
     print("Demo posts loaded.")

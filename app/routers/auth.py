@@ -85,6 +85,14 @@ def login(b: Login, request: Request, response: Response, db=Depends(get_db)):
     return {**user_payload(db, u), "csrf": csrf}
 
 
+@router.get("/demo-info")
+def demo_info():
+    """Only the public demo instance exposes its (throw-away) login; a normal install returns demo=false."""
+    if not (config.DEMO and config.DEMO_PASSWORD):
+        return {"demo": False}
+    return {"demo": True, "email": config.DEMO_EMAIL, "password": config.DEMO_PASSWORD}
+
+
 @router.post("/logout")
 def logout(request: Request, response: Response, u=Depends(current_user), db=Depends(get_db)):
     s = db.get(Session, request.state.sid)

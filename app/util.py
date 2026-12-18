@@ -161,6 +161,8 @@ hooks = Hooks()
 
 # ---------- mail ----------
 def send_mail(to, subject, body):
+    if config.DEMO:  # the public demo never sends real email
+        return False
     with SessionLocal() as db:
         m = get_group(db, "mail")
         if not m["smtp_host"] or not to:

@@ -4,7 +4,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const V = () => $('#view');
-let ME = null, CSRF = '', ACT = {}, CUR = 'dashboard', RESET_TOKEN = null;
+let ME = null, CSRF = '', ACT = {}, CUR = 'dashboard', RESET_TOKEN = null, DEMO = null;
 const can = p => !!ME && (ME.superuser || ME.permissions.includes(p));
 const when = s => s ? new Date(s + (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? '' : 'Z')).toLocaleString() : '—';
 const pill = s => `<span class="pill ${esc(String(s).toLowerCase())}">${esc(s)}</span>`;
@@ -158,7 +158,7 @@ function showLogin() { ME = null; $('#appShell').hidden = true; $('#loginScreen'
 function applyTheme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? '☀ Light' : '☾ Dark'; try { localStorage.setItem('pl_theme', t); } catch (e) { } }
 async function enter(me) {
   ME = me; CSRF = me.csrf; $('#loginScreen').hidden = true; $('#appShell').hidden = false;
-  $('#meBtn').textContent = me.user.name || me.user.email; buildNav();
+  $('#meBtn').textContent = me.user.name || me.user.email; $('#meBtn').hidden = me.user.role === 'demo'; $('#demoBar').hidden = !(DEMO && DEMO.demo); buildNav();
   const h = location.hash.slice(1); if (SEC[h] && allowed(SEC[h])) CUR = h;
   await go(CUR); refreshBell();
 }
@@ -168,6 +168,8 @@ async function boot() {
   $('#date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const m = location.hash.match(/^#reset=(.+)$/); if (m) { RESET_TOKEN = m[1]; history.replaceState(null, '', location.pathname); }
   if (RESET_TOKEN) { $('#loginTitle').textContent = 'Choose a new password'; $('#lEmail').closest('label') ; }
+  try { DEMO = await api('/auth/demo-info', { noAuth: true }); if (DEMO.demo) { $('#demoBox').hidden = false; $('#demoCreds').textContent = DEMO.email + ' / ' + DEMO.password;
+    $('#demoFill').addEventListener('click', () => { $('#lEmail').value = DEMO.email; $('#lPass').value = DEMO.password; }); } } catch (e) { }
   try { await enter(await api('/auth/me', { noAuth: true })); } catch (e) { showLogin(); }
 }
 document.addEventListener('submit', e => e.preventDefault());

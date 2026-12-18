@@ -1,0 +1,15 @@
+# /etc/systemd/system/pressloom-demo.service  (same code as the real site, separate data and settings)
+[Unit]
+Description=Pressloom demo instance
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/pressloom
+Environment=PATH=/var/www/pressloom/venv/bin:/usr/bin
+Environment=ENV_FILE=.env.demo
+ExecStart=/var/www/pressloom/run.sh 8011
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
