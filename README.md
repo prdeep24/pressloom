@@ -5,7 +5,7 @@
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688)](https://fastapi.tiangolo.com/)
 [![Tests](https://img.shields.io/badge/tests-27%20passing-brightgreen)](tests/test_api.py)
-[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![License: All rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE)
 
 **Live demo:** <https://pressloom.pardeeplabs.com> · **Admin:** <https://pressloom.pardeeplabs.com/admin/>
 
@@ -182,9 +182,7 @@ A working setup is a Python virtual environment, one Uvicorn worker managed by s
 
 ## License
 
-Pressloom is released under the **GNU Affero General Public License v3.0**. See [LICENSE](LICENSE). You are free to use, study and modify it; if you run a modified version as a network service, you must make your source available under the same license.
-
-For a commercial license without the AGPL obligations, contact the author via GitHub.
+Copyright (c) 2026 Pardeep. All rights reserved. The source is published for viewing and evaluation. Using, copying, modifying, hosting or selling it requires prior written permission. See [LICENSE](LICENSE) and <https://projects.pardeep.org/license>.
 
 ## Author
 
