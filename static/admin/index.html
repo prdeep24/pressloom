@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Pressloom Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="login" id="loginScreen" hidden>
+  <form class="box" id="loginForm" autocomplete="on">
+    <div class="brand">Press<em>loom</em><small>CMS Admin</small></div>
+    <h1 id="loginTitle">Sign in</h1>
+    <label>Email</label><input type="email" id="lEmail" autocomplete="username" required>
+    <label>Password</label><input type="password" id="lPass" autocomplete="current-password" required>
+    <div id="otpRow" hidden><label>Authentication code</label><input type="text" id="lOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+    <div class="err" id="lErr" role="alert"></div>
+    <div class="btns" style="margin-top:1rem"><button class="btn p" type="submit">Sign in</button><button class="btn" type="button" id="forgot">Forgot password</button></div>
+  </form>
+</div>
+<div class="app" id="appShell" hidden>
+  <aside id="side"><div class="brand">Press<em>loom</em><small>CMS Admin</small></div><nav class="nav" id="nav"></nav></aside>
+  <main>
+    <div class="top">
+      <button class="ghost" id="burger" aria-label="Menu">☰</button>
+      <span id="date"></span>
+      <div class="r"><button class="ghost" id="bell">🔔<em id="bellN" hidden></em></button><button class="ghost" id="theme">☾ Dark</button><button class="ghost" id="meBtn"></button><button class="ghost" id="logout">Sign out</button></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="modal-bg" id="mbg"><div class="modal" id="modal"></div></div>
+<div id="toast" role="status"></div>
+<script src="admin.js"></script>
+</body>
+</html>

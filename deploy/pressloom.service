@@ -1,0 +1,15 @@
+# /etc/systemd/system/pressloom.service
+[Unit]
+Description=Pressloom CMS
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/pressloom
+Environment=PATH=/var/www/pressloom/venv/bin:/usr/bin
+ExecStart=/var/www/pressloom/run.sh 8010
+Restart=on-failure
+# keep a single worker: rate limiting and the scheduler are in-process
+
+[Install]
+WantedBy=multi-user.target
