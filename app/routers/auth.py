@@ -90,7 +90,7 @@ def demo_info():
     """Only the public demo instance exposes its (throw-away) login; a normal install returns demo=false."""
     if not (config.DEMO and config.DEMO_PASSWORD):
         return {"demo": False}
-    return {"demo": True, "email": config.DEMO_EMAIL, "password": config.DEMO_PASSWORD}
+    return {"demo": True, "email": config.DEMO_EMAIL, "password": config.DEMO_PASSWORD, "readonly": config.DEMO_ROLE == "viewer"}
 
 
 @router.post("/logout")

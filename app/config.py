@@ -21,6 +21,8 @@ APP_NAME = E("APP_NAME", "Pressloom")
 DEMO = E("DEMO_MODE", "0") == "1"
 DEMO_EMAIL = E("DEMO_EMAIL", "demo@pardeeplabs.com")
 DEMO_PASSWORD = E("DEMO_PASSWORD", "")
+# "viewer" = strictly read-only demo; "demo" = visitors may try the content features (data should then be reset regularly)
+DEMO_ROLE = E("DEMO_ROLE", "demo") if E("DEMO_ROLE", "demo") in ("demo", "viewer") else "viewer"
 
 if ENV == "production" and SECRET_KEY == "dev-insecure-change-me":
     raise RuntimeError("Set SECRET_KEY in production")

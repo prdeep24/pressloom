@@ -43,7 +43,7 @@ def current_user(request: Request, db=Depends(get_db)):
         if not hmac.compare_digest(request.headers.get("x-csrf-token", ""), csrf_for(s.id)):
             raise HTTPException(403, "CSRF token missing or invalid")
     path, have = request.url.path, perms_for(db, user.role)
-    if "readonly" in have and ((request.method not in SAFE and path != "/api/auth/logout") or path.startswith("/api/notifications")):
+    if "readonly" in have and ((request.method not in SAFE and path != "/api/auth/logout") or path.startswith(("/api/notifications", "/api/auth/sessions"))):
         raise HTTPException(403, "This demo account is read-only")
     if "demo" in have and (path.startswith(("/api/auth/sessions", "/api/auth/2fa")) or
                            (request.method not in SAFE and path.startswith("/api/auth/change-password"))):

@@ -4,7 +4,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688)](https://fastapi.tiangolo.com/)
-[![Tests](https://img.shields.io/badge/tests-31%20passing-brightgreen)](tests/test_api.py)
+[![Tests](https://img.shields.io/badge/tests-32%20passing-brightgreen)](tests/test_api.py)
 [![License: All rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE)
 
 **Live demo:** <https://pressloom.pardeeplabs.com> · **Admin:** <https://pressloom.pardeeplabs.com/admin/>
@@ -17,7 +17,7 @@
 
 ## Why this project
 
-Most CMS tutorials stop at "create, read, update, delete". Pressloom goes further and covers what a production CMS needs: role-based permissions, editorial workflow, scheduled publishing, revision history, SEO output, GDPR tooling, encrypted backups and a security centre, all behind one deployable service with 31 automated tests.
+Most CMS tutorials stop at "create, read, update, delete". Pressloom goes further and covers what a production CMS needs: role-based permissions, editorial workflow, scheduled publishing, revision history, SEO output, GDPR tooling, encrypted backups and a security centre, all behind one deployable service with 32 automated tests.
 
 ## Features
 
@@ -43,7 +43,7 @@ The admin panel has 29 sections and is plain HTML, CSS and JavaScript with no bu
 - **Database:** SQLite by default (tested); PostgreSQL can be selected through `DATABASE_URL` but has not been tested yet (see [Known limits](#known-limits))
 - **Auth:** scrypt password hashing, signed session cookies, CSRF tokens, TOTP
 - **Frontend:** vanilla JS admin panel and public blog served by the same app
-- **Tests:** pytest with FastAPI's TestClient (31 tests)
+- **Tests:** pytest with FastAPI's TestClient (32 tests)
 
 ## How it fits together
 

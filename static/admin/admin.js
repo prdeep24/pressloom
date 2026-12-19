@@ -158,7 +158,8 @@ function showLogin() { ME = null; $('#appShell').hidden = true; $('#loginScreen'
 function applyTheme(t) { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? '☀ Light' : '☾ Dark'; try { localStorage.setItem('pl_theme', t); } catch (e) { } }
 async function enter(me) {
   ME = me; CSRF = me.csrf; $('#loginScreen').hidden = true; $('#appShell').hidden = false;
-  $('#meBtn').textContent = me.user.name || me.user.email; $('#meBtn').hidden = me.user.role === 'demo'; $('#demoBar').hidden = !(DEMO && DEMO.demo); buildNav();
+  $('#meBtn').textContent = me.user.name || me.user.email; $('#meBtn').hidden = ['demo', 'viewer'].includes(me.user.role); $('#demoBar').hidden = !(DEMO && DEMO.demo);
+  if (DEMO && DEMO.readonly) $('#demoBar').textContent = 'Read-only demo: you can browse every section, but changes are disabled. Users, settings, security and backups are hidden.'; buildNav();
   const h = location.hash.slice(1); if (SEC[h] && allowed(SEC[h])) CUR = h;
   await go(CUR); refreshBell();
 }
@@ -168,7 +169,7 @@ async function boot() {
   $('#date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const m = location.hash.match(/^#reset=(.+)$/); if (m) { RESET_TOKEN = m[1]; history.replaceState(null, '', location.pathname); }
   if (RESET_TOKEN) { $('#loginTitle').textContent = 'Choose a new password'; $('#lEmail').closest('label') ; }
-  try { DEMO = await api('/auth/demo-info', { noAuth: true }); if (DEMO.demo) { $('#demoBox').hidden = false; $('#demoCreds').textContent = DEMO.email + ' / ' + DEMO.password;
+  try { DEMO = await api('/auth/demo-info', { noAuth: true }); if (DEMO.demo) { $('#demoBox').hidden = false; if (DEMO.readonly) $('#demoNote').textContent = 'Read-only demo: browse everything, nothing can be changed.'; $('#demoCreds').textContent = DEMO.email + ' / ' + DEMO.password;
     $('#demoFill').addEventListener('click', () => { $('#lEmail').value = DEMO.email; $('#lPass').value = DEMO.password; }); } } catch (e) { }
   try { await enter(await api('/auth/me', { noAuth: true })); } catch (e) { showLogin(); }
 }
@@ -657,7 +658,7 @@ const SEC = {
   categories: { g: 0, n: 'Categories', p: 'taxonomy.manage', r: categories }, tags: { g: 0, n: 'Tags', p: 'taxonomy.manage', r: tagsPage },
   media: { g: 0, n: 'Media Library', p: 'media.manage', r: mediaPage }, menus: { g: 0, n: 'Navigation Menus', p: 'menus.manage', r: menusPage },
   comments: { g: 1, n: 'Comments', p: 'comments.moderate', r: commentsPage }, users: { g: 1, n: 'Users & Roles', p: 'users.view', r: usersPage },
-  contact: { g: 1, n: 'Contact Submissions', p: 'contact.view', r: contactPage }, notifs: { g: 1, n: 'Notifications', r: notifsPage },
+  contact: { g: 1, n: 'Contact Submissions', p: 'contact.view', r: contactPage }, notifs: { g: 1, n: 'Notifications', noRO: true, r: notifsPage },
   seo: { g: 2, n: 'SEO Manager', p: 'seo.manage', r: seoPage }, analytics: { g: 2, n: 'Analytics', p: 'analytics.view', r: () => analyticsPage(30) },
   sitemap: { g: 2, n: 'Sitemap & Robots.txt', p: 'seo.manage', r: sitemapPage }, social: { g: 2, n: 'Social Media Settings', p: 'settings.manage', r: () => settingsPage('Social Media Settings', 'Profiles and sharing defaults.', ['social']) },
   appearance: { g: 3, n: 'Appearance & Themes', p: 'appearance.manage', r: () => settingsPage('Appearance & Themes', 'Look and feel of the public site (served at /api/public/settings).', ['appearance']) },
@@ -669,7 +670,7 @@ const SEC = {
   mail: { g: 4, n: 'Email & Newsletter', p: 'newsletter.manage', r: mailPage }, privacy: { g: 4, n: 'Privacy & GDPR', p: 'privacy.manage', r: privacyPage },
   speed: { g: 4, n: 'Performance & Cache', p: 'cache.manage', r: speedPage }, account: { g: -1, n: 'My Account', r: accountPage },
 };
-const allowed = s => !s.p || can(s.p);
+const allowed = s => (!s.p || can(s.p)) && !(s.noRO && ME && ME.user.role === 'viewer');
 function buildNav() {
   $('#nav').innerHTML = GROUPS.map((g, gi) => { const items = Object.entries(SEC).filter(([, s]) => s.g === gi && allowed(s)); return items.length ? `<div class="grp">${esc(g)}</div>` + items.map(([k, s]) => `<a data-id="${k}" tabindex="0" class="${k === CUR ? 'on' : ''}">${esc(s.n)}</a>`).join('') : ''; }).join('');
   $$('#nav a').forEach(a => { a.addEventListener('click', () => go(a.dataset.id)); a.addEventListener('keydown', e => { if (e.key === 'Enter') go(a.dataset.id); }); });

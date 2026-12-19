@@ -9,7 +9,7 @@ from sqlalchemy import select, func
 from . import config, jobs
 from .db import SessionLocal, Base, engine
 from .models import *  # noqa
-from .security import DEFAULT_ROLES, hash_pw
+from .security import DEFAULT_ROLES, hash_pw, verify_pw
 from .util import memo, log, cache_clear
 from .routers import auth, users, content, media, engage, seo, system, public
 
@@ -29,8 +29,14 @@ def bootstrap():
             db.commit()
             if not config.ADMIN_PASSWORD:
                 print(f"\n=== First run: admin account {config.ADMIN_EMAIL} / password {pw}  (change it after login) ===\n")
-        if config.DEMO and config.DEMO_PASSWORD and not db.scalar(select(User).where(User.email == config.DEMO_EMAIL.lower())):
-            db.add(User(email=config.DEMO_EMAIL.lower(), name="Demo Visitor", role="demo", password_hash=hash_pw(config.DEMO_PASSWORD)))
+        if config.DEMO and config.DEMO_PASSWORD:   # the environment is the source of truth for the shared demo login
+            du = db.scalar(select(User).where(User.email == config.DEMO_EMAIL.lower()))
+            if not du:
+                db.add(User(email=config.DEMO_EMAIL.lower(), name="Demo Visitor", role=config.DEMO_ROLE, password_hash=hash_pw(config.DEMO_PASSWORD)))
+            else:
+                du.role, du.status = config.DEMO_ROLE, "active"
+                if not verify_pw(config.DEMO_PASSWORD, du.password_hash):
+                    du.password_hash = hash_pw(config.DEMO_PASSWORD)
             db.commit()
         cache_clear()
         for p in db.scalars(select(Plugin).where(Plugin.active == True)).all():  # noqa
