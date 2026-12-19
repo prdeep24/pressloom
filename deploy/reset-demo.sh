@@ -6,10 +6,10 @@ APP=/var/www/pressloom
 set -a; . "$APP/.env.demo"; set +a
 : "${DATA_DIR:?DATA_DIR missing in .env.demo}"
 case "$DATA_DIR" in /var/www/pressloom-demo/*) ;; *) echo "refusing to wipe $DATA_DIR"; exit 1 ;; esac
-systemctl stop pressloom-demo
+systemctl stop pressloom
 rm -rf "$DATA_DIR"
 mkdir -p "$DATA_DIR"
 chown -R www-data:www-data "$(dirname "$DATA_DIR")"
 runuser -u www-data -- bash -c "cd $APP && set -a && . ./.env.demo && set +a && venv/bin/alembic upgrade head && venv/bin/python -m scripts.seed_demo"
-systemctl start pressloom-demo
+systemctl start pressloom
 echo "$(date -u +%FT%TZ) demo reset"

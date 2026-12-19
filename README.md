@@ -7,7 +7,7 @@
 [![Tests](https://img.shields.io/badge/tests-31%20passing-brightgreen)](tests/test_api.py)
 [![License: All rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)](LICENSE)
 
-**Live demo:** <https://pressloom-demo.pardeeplabs.com> · **Admin:** <https://pressloom-demo.pardeeplabs.com/admin/>
+**Live demo:** <https://pressloom.pardeeplabs.com> · **Admin:** <https://pressloom.pardeeplabs.com/admin/>
 
 <!-- Add screenshots to docs/screenshots/ and uncomment:
 ![Dashboard](docs/screenshots/dashboard.png)
